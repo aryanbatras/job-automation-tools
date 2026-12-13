@@ -14,9 +14,8 @@ linkedin/content/local/task-input/
 # Local WhatsApp extracts, never repository content.
 /whatsapp/*.txt
 
-# The confirmed resume lives with the LinkedIn content.
+# Never commit a resume or generated document.
 *.pdf
-!linkedin/content/local/AryanBatraResume.pdf
 
 # Historical one-off outputs.
 applied.json
