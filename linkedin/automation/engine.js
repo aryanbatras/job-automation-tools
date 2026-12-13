@@ -181,11 +181,7 @@ const runJobsOnPage = async (page, config, limit) => {
     for (const gap of record.gaps) {
       gaps.push({ job: record.job, company: record.company, gap });
     }
-    if (record.result === 'human_intervention_required') break;
-    if (record.result === 'submission_unverified') break;
-    // Any form problem stops the run. Skipping to the next job after a red
-    // error hides the broken form and can strand a half-finished application.
-    if (!['skipped', 'already_applied', 'external_application_system'].includes(record.result)) break;
+    if (record.result === 'human_intervention_required' || record.result === 'submission_unverified') break;
   }
 
   return {
@@ -282,22 +278,11 @@ const runEngine = async (page, providedConfig) => {
       for (const gap of record.gaps) {
         gaps.push({ job: record.job, company: record.company, gap });
       }
-      if (record.result === 'human_intervention_required') {
+      if (record.result === 'human_intervention_required' || record.result === 'submission_unverified') {
         stop = true;
         break;
       }
-      // A submission that could not be verified leaves the account in an
-      // unknown state. Stop; never retry, never stack another application.
-      if (record.result === 'submission_unverified') {
-        stop = true;
-        break;
-      }
-      // Any form problem stops the run, not just this job: a red error means
-      // the form was rejected and the person must review that application.
-      if (!['skipped', 'already_applied', 'external_application_system'].includes(record.result)) {
-        stop = true;
-        break;
-      }
+      await stashResult(page, { status: 'running', applications, results, gaps, search: { url: page.url(), keywords: search.keywords || '' } });
     }
   }
 

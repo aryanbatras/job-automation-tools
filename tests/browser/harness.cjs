@@ -16,8 +16,8 @@ const vm = require('node:vm');
 const { chromium } = require('playwright');
 
 const engineDirectory = path.join(__dirname, '..', '..', 'linkedin', 'automation');
-const applyBundlePath = path.join(engineDirectory, 'dist', 'linkedin-apply.js');
-const inPageBundlePath = path.join(engineDirectory, 'dist', 'linkedin-inpage.js');
+const applyBundlePath = path.join(engineDirectory, 'dist', 'fixtures', 'linkedin-apply.js');
+const inPageBundlePath = path.join(engineDirectory, 'dist', 'fixtures', 'linkedin-inpage.js');
 
 let built = false;
 let browser = null;

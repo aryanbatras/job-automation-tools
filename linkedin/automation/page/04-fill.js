@@ -74,7 +74,7 @@ Object.assign(helpers, {
           const label = helpers.labelText(element);
           const name = helpers.fieldName(element);
           const group = type === 'radio' || type === 'checkbox' ? helpers.groupLabel(element) : '';
-          const question = group || label || name;
+          const question = group || label || name || helpers.groupLabel(element);
           const names = [label, name, question].filter(Boolean);
           const aliases = helpers.aliasesFor(names.join(' '));
 

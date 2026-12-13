@@ -125,27 +125,55 @@ function fakePage({
     url: () => url,
     title: async () => 'Test application',
     waitForTimeout: async () => {},
+    // The WhatsApp reader asks the page two yes/no questions: is the QR login
+    // shown, and is the chat list ready. Answer from the callback source.
+    evaluate: async (fn) => {
+      const source = String(fn);
+      if (source.includes('canvas')) return false;
+      if (source.includes('pane-side')) return true;
+      if (source.includes('copyable-text')) {
+        return messages
+          .filter((message) => !message.getBoundingClientRect || message.getBoundingClientRect().width > 0)
+          .map((message, index) => {
+            const text = message.innerText || '';
+            const link = (text.match(/https?:\/\/\S+/) || [])[0];
+            return { id: `m${index}`, meta: '[4:33 pm, 11/12/2026] Poster:', text, links: link ? [link] : [] };
+          });
+      }
+      if (source.includes('innerText')) return 'Test Channel';
+      return false;
+    },
+    goto: async () => {},
     locator(selector) {
-      return {
-        count: async () => selector.includes('captcha') ? captchaCount : 0,
+      const make = (sel) => ({
+        first() { return this; },
+        nth() { return this; },
+        isVisible: async () => true,
+        scrollIntoViewIfNeeded: async () => {},
+        locator: (inner) => make(`${sel} ${inner}`),
+        filter() { return this; },
+        click: async () => {},
+        count: async () => (sel.includes('Channel list') ? 1 : sel.includes('captcha') ? captchaCount : 0),
         innerText: async () => bodyText,
         evaluateAll: async (callback) => {
-          if (selector.includes('input[type="submit"]')) return callback(buttons);
-          if (selector.includes('a[href]')) return callback(controls);
-          if (selector.includes('[role="button"]')) return callback(cards);
-          if (selector.includes('/jobs/view/')) return callback(anchors.map((anchor) => ({
+          if (sel.includes('Channel list')) return callback([{ innerText: 'Test Channel\n2 unread' }]);
+          if (sel.includes('input[type="submit"]')) return callback(buttons);
+          if (sel.includes('a[href]')) return callback(controls);
+          if (sel.includes('[role="button"]')) return callback(cards);
+          if (sel.includes('/jobs/view/')) return callback(anchors.map((anchor) => ({
             ...anchor,
             getBoundingClientRect: anchor.getBoundingClientRect || (() => ({ width: 100, height: 24 })),
           })));
-          if (selector.includes('selectable-text') || selector.includes('copyable-text')) return callback(messages.map((message) => ({
+          if (sel.includes('selectable-text') || sel.includes('copyable-text')) return callback(messages.map((message) => ({
             ...message,
             getBoundingClientRect: message.getBoundingClientRect || (() => ({ width: 100, height: 24 })),
           })));
-          if (selector.includes('button')) return callback(buttons);
-          if (selector.includes('input:not')) return callback(selector.includes(':visible') ? fields.filter((field) => field.visible) : fields);
+          if (sel.includes('button')) return callback(buttons);
+          if (sel.includes('input:not')) return callback(sel.includes(':visible') ? fields.filter((field) => field.visible) : fields);
           return callback([]);
         },
-      };
+      });
+      return make(selector);
     },
     getByRole(role, { name } = {}) {
       const match = controls.find((item) => {
@@ -399,9 +427,9 @@ test('WhatsApp reading deduplicates messages and links and caps message output',
   assert.equal(result.status, 'ok');
   assert.equal(result.messages.length, 100);
   assert.equal(result.links.length, 100);
-  assert.equal(new Set(result.messages).size, result.messages.length);
-  assert.equal(result.messages.some((message) => message.startsWith('Hidden role')), false);
-  assert.equal(result.links.includes('https://jobs.example/hidden'), false);
+  assert.equal(new Set(result.messages.map((message) => message.text)).size, result.messages.length);
+  assert.equal(result.messages.some((message) => message.text.startsWith('Hidden role')), false);
+  assert.equal(result.links.some((link) => link.url === 'https://jobs.example/hidden'), false);
 });
 
 test('local content examples are placeholders and build output stays ignored', () => {

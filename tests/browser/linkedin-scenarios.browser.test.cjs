@@ -183,8 +183,8 @@ test('a step that renders slowly is still filled and submitted', async () => {
   assert.match(body, /Application submitted/i);
 });
 
-test('an answer rejected only when the step advances is bridged and retried', async () => {
-  // LinkedIn prints "Invalid input" after the click, not while typing.
+test('the legacy fixture reports a late validation error without submitting', async () => {
+  // Recovery from this state now belongs to the explicit per-job commands.
   const html = `
     <button aria-label="Easy Apply to this job">Easy Apply</button>
     <div role="dialog" aria-label="Apply to Java Engineer">
@@ -211,9 +211,10 @@ test('an answer rejected only when the step advances is bridged and retried', as
   const { result, body } = await run((url) =>
     url.includes('/jobs/search-results/') ? board([['4490000051', 'Java Engineer']]) : html,
   );
-  assert.equal(result.results[0].result, 'submitted', JSON.stringify(result.results[0]));
-  assert.equal(result.applications, 1);
-  assert.match(body, /Application submitted/i);
+  assert.equal(result.results[0].result, 'field_validation_error');
+  assert.match(result.results[0].reason, /Invalid input/);
+  assert.equal(result.applications, 0);
+  assert.doesNotMatch(body, /Application submitted/i);
 });
 
 test('a rejected free-text answer is bridged, and the job is submitted', async () => {

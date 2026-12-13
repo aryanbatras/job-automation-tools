@@ -39,6 +39,21 @@ async (page) => {
       return { status: 'unsupported_job_url', reason: 'google_forms_path' };
     }
     site = 'google_forms';
+  } else if (isHost('freshteam.com')) {
+    if (!/^\/jobs\/[A-Za-z0-9_-]+\//.test(url.pathname)) {
+      return { status: 'unsupported_job_url', reason: 'freshteam_job_path' };
+    }
+    site = 'freshteam';
+  } else if (isHost('zohorecruit.in') || isHost('zohorecruit.com')) {
+    if (!/^\/jobs\//.test(url.pathname)) {
+      return { status: 'unsupported_job_url', reason: 'zohorecruit_job_path' };
+    }
+    site = 'zohorecruit';
+  } else if (isHost('smartrecruiters.com')) {
+    if (!/^\/[^/]+\/\d{6,}/.test(url.pathname)) {
+      return { status: 'unsupported_job_url', reason: 'smartrecruiters_job_path' };
+    }
+    site = 'smartrecruiters';
   } else {
     return { status: 'unsupported_site', reason: 'domain_not_supported', host };
   }

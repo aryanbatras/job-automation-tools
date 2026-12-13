@@ -78,12 +78,15 @@ const filterPlan = (preferences) => {
   return plan;
 };
 
-// innerText also reads a hidden panel (it falls back to textContent), so the
-// panel is only real when it has a rendered box.
+// Prefer the named filter sidebar; don't search the entire results page for
+// a matching checkbox or a generic Show results control.
 const panelFinder = `(function () {
-  return Array.from(document.querySelectorAll('div'))
-    .find((node) => node.getBoundingClientRect().height > 0
-      && (node.innerText || '').trim().startsWith('Jobs filters')) || null;
+  const visible = (node) => node.getClientRects().length && !node.closest('[hidden], [inert]');
+  const titles = Array.from(document.querySelectorAll('h1,h2,[role="heading"]'))
+    .filter((node) => visible(node) && /^jobs filters$/i.test(node.innerText.trim()));
+  const panels = [...new Set(titles.map((title) =>
+    title.closest('aside, [role="complementary"], [role="dialog"]') || title.parentElement))];
+  return panels.length === 1 ? panels[0] : null;
 })()`;
 
 const openFilterPanel = (page) =>
@@ -91,10 +94,11 @@ const openFilterPanel = (page) =>
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     const findPanel = () => ${panelFinder};
     if (findPanel()) return { status: 'open' };
-    const visible = (node) => node.getBoundingClientRect().height > 0;
-    const opener = Array.from(document.querySelectorAll('[role="button"], button, a, span'))
-      .find((node) => visible(node) && /^all filters$/i.test((node.innerText || '').trim()));
-    if (!opener) return { status: 'missing' };
+    const openers = Array.from(document.querySelectorAll('button, [role="button"]'))
+      .filter((node) => node.getClientRects().length && !node.disabled && !node.closest('[inert], [aria-disabled="true"]') &&
+        /^all filters$/i.test((node.getAttribute('aria-label') || node.innerText || '').trim()));
+    if (openers.length !== 1) return { status: 'missing_or_ambiguous' };
+    const [opener] = openers;
     opener.click();
     for (let tick = 0; tick < 20; tick += 1) {
       await wait(250);
@@ -106,14 +110,13 @@ const openFilterPanel = (page) =>
 // LinkedIn opens a "Preferences match" popover over the panel on some accounts.
 const dismissPreferencesPopover = (page) =>
   page.evaluate(`(() => {
-    const popover = Array.from(document.querySelectorAll('div'))
-      .find((node) => (node.innerText || '').trim().startsWith('Preferences match'));
+    const popover = Array.from(document.querySelectorAll('[role="dialog"], [role="tooltip"]'))
+      .find((node) => node.getClientRects().length && /^Preferences match\b/i.test((node.innerText || '').trim()));
     if (!popover) return false;
-    const buttons = Array.from(popover.querySelectorAll('button'));
-    const close = buttons.find((button) => /close|dismiss/i.test(button.getAttribute('aria-label') || ''))
-      || buttons[buttons.length - 1];
-    if (!close) return false;
-    close.click();
+    const buttons = Array.from(popover.querySelectorAll('button')).filter((button) =>
+      button.getClientRects().length && /^(?:close|dismiss)$/i.test(button.getAttribute('aria-label') || button.innerText));
+    if (buttons.length !== 1) return false;
+    buttons[0].click();
     return true;
   })()`);
 
@@ -122,10 +125,12 @@ const setFilterControl = (page, { label, want }) =>
     const panel = ${panelFinder};
     if (!panel) return 'no_panel';
     const target = String(label).toLowerCase();
-    const control = Array.from(panel.querySelectorAll('input')).find(
-      (input) => String(input.getAttribute('aria-label') || '').toLowerCase() === target,
+    const controls = Array.from(panel.querySelectorAll('input[type="checkbox"], input[type="radio"]')).filter(
+      (input) => !input.disabled && !input.closest('[hidden], [inert]') &&
+        String(input.getAttribute('aria-label') || input.labels?.[0]?.innerText || '').trim().toLowerCase() === target,
     );
-    if (!control) return 'missing';
+    if (controls.length !== 1) return 'missing_or_ambiguous';
+    const [control] = controls;
     if (control.checked !== want) control.click();
     return control.checked === want ? 'set' : 'not_set';
   })(${JSON.stringify({ label, want })})`);
@@ -137,17 +142,22 @@ const submitFilterPanel = (page) =>
     if (!panel) return { status: 'no_panel' };
     const visible = (node) => node.getBoundingClientRect().height > 0;
     const isShow = (node) => (node.innerText || '').trim().toLowerCase() === 'show results';
-    const show = Array.from(panel.querySelectorAll('span, button, a')).filter(
-      (node) => visible(node) && isShow(node),
-    ).sort((left, right) => (left.innerText || '').length - (right.innerText || '').length)[0];
+    const eligible = (node) => visible(node) && isShow(node) && !node.disabled && !node.closest('[inert], [aria-disabled="true"]') &&
+      (!node.matches('a[href]') || (node.origin === location.origin && /^\\/jobs\\/search(?:-results)?\\/?$/.test(node.pathname)));
+    const actions = Array.from(panel.querySelectorAll('button, a, [role="button"]')).filter(eligible);
+    const show = actions.length === 1 ? actions[0] : actions.length === 0 ?
+      Array.from(panel.querySelectorAll('span')).find((node) => !node.closest('button, a, [role="button"]') && eligible(node)) : null;
     if (!show) return { status: 'no_show_results' };
     show.click();
     for (let tick = 0; tick < 16; tick += 1) {
       await wait(250);
-      if (!document.body.innerText.includes('Jobs filters')) break;
+      if (!${panelFinder}) return { status: 'ok' };
     }
-    return { status: 'ok' };
-  })()`);
+    return { status: 'panel_still_open' };
+  })()`).catch((error) => {
+    if (/execution context was destroyed|cannot find context/i.test(String(error))) return { status: 'ok' };
+    throw error;
+  });
 
 // The chips under the search box are the panel's own record of what is on.
 const activeFilterLabels = (page) =>

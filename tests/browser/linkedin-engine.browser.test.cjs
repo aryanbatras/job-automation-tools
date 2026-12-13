@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const { chromium } = require('playwright');
 
 const engineDirectory = path.join(__dirname, '..', '..', 'linkedin', 'automation');
-const bundlePath = path.join(engineDirectory, 'dist', 'linkedin-apply.js');
+const bundlePath = path.join(engineDirectory, 'dist', 'fixtures', 'linkedin-apply.js');
 
 let browser;
 

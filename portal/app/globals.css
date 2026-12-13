@@ -1,0 +1,741 @@
+@import "tailwindcss" source(none);
+@import "tw-animate-css";
+
+@source "./";
+@source "../components";
+@source "../lib";
+
+/*
+  PromptXP — flat, quiet, typographic.
+  White page, tinted surfaces, one purple accent and one yellow highlight.
+  No borders, no shadows, no gradients: hierarchy comes from type and space.
+*/
+:root {
+  color-scheme: light;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.155 0.012 300);
+  --card: oklch(0.972 0.006 300);
+  --card-foreground: oklch(0.155 0.012 300);
+  --popover: oklch(0.985 0.004 300);
+  --popover-foreground: oklch(0.155 0.012 300);
+
+  /* one accent: saturated violet */
+  --primary: oklch(0.46 0.24 300);
+  --primary-foreground: oklch(1 0 0);
+
+  --secondary: oklch(0.962 0.006 300);
+  --secondary-foreground: oklch(0.22 0.012 300);
+  --muted: oklch(0.965 0.005 300);
+  --muted-foreground: oklch(0.48 0.014 300);
+  --accent: oklch(0.945 0.035 300);
+  --accent-foreground: oklch(0.4 0.18 300);
+
+  --destructive: oklch(0.55 0.2 27);
+  --destructive-foreground: oklch(1 0 0);
+
+  /* borders are intentionally invisible: surface change carries the edge */
+  --border: oklch(0 0 0 / 0);
+  --input: oklch(0 0 0 / 0);
+  --ring: oklch(0.46 0.24 300 / 0.35);
+
+  /* highlight: the one warm note in the system */
+  --highlight: oklch(0.88 0.17 95);
+  --highlight-soft: oklch(0.965 0.06 98);
+  --highlight-ink: oklch(0.33 0.07 80);
+
+  /* curated state */
+  --signal: oklch(0.88 0.17 95);
+  --signal-deep: oklch(0.42 0.1 75);
+  --signal-ink: oklch(0.24 0.04 78);
+
+  --good: oklch(0.55 0.12 158);
+  --good-soft: oklch(0.96 0.03 158);
+  --good-ink: oklch(0.34 0.08 158);
+  --warn: oklch(0.74 0.16 75);
+  --warn-soft: oklch(0.97 0.04 85);
+  --warn-ink: oklch(0.4 0.08 70);
+  --bad: oklch(0.56 0.19 27);
+  --bad-soft: oklch(0.965 0.022 25);
+  --bad-ink: oklch(0.4 0.13 25);
+
+  --radius: 1rem;
+  --card-shadow: oklch(0.155 0.012 300 / 0.05);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #111014;
+  --foreground: #f4f2f7;
+  --card: #1c1a22;
+  --card-foreground: var(--foreground);
+  --popover: #24212b;
+  --popover-foreground: var(--foreground);
+  --primary: #c6a2ff;
+  --primary-foreground: #241437;
+  --secondary: #2a2732;
+  --secondary-foreground: var(--foreground);
+  --muted: #231f2a;
+  --muted-foreground: #b7afc2;
+  --accent: #332541;
+  --accent-foreground: #ead8ff;
+  --destructive: #f68b97;
+  --destructive-foreground: #341219;
+  --ring: #c6a2ff;
+  --highlight: #4b3b20;
+  --highlight-soft: #302719;
+  --highlight-ink: #f8d686;
+  --signal: var(--highlight);
+  --signal-deep: var(--highlight-ink);
+  --signal-ink: var(--highlight-ink);
+  --good: #80d0a8;
+  --good-soft: #172d23;
+  --good-ink: #a9e9c6;
+  --warn: #f0ca71;
+  --warn-soft: #352a18;
+  --warn-ink: #f6dc9e;
+  --bad: #f68b97;
+  --bad-soft: #391e29;
+  --bad-ink: #ffc0c8;
+  --card-shadow: transparent;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-highlight: var(--highlight);
+  --color-highlight-soft: var(--highlight-soft);
+  --color-highlight-ink: var(--highlight-ink);
+  --color-signal: var(--signal);
+  --color-signal-deep: var(--signal-deep);
+  --color-signal-ink: var(--signal-ink);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-good-ink: var(--good-ink);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-ink: var(--warn-ink);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-bad-ink: var(--bad-ink);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+
+  /* the system has no shadows */
+  --shadow-card: 0 0 0 0 transparent;
+  --shadow-lift: 0 0 0 0 transparent;
+}
+
+@theme {
+  /* big, sparse type: ten steps */
+  --text-micro: 12px;
+  --text-caption: 13px;
+  --text-label: 14px;
+  --text-body: 16px;
+  --text-lead: 18px;
+  --text-title: 22px;
+  --text-heading: 30px;
+  --text-display: 40px;
+  --text-hero: 64px;
+
+  --container-dialog: calc(100% - 2rem);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--foreground) 20%, transparent) transparent;
+  }
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--background);
+    background-image: none;
+    color: var(--foreground);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", var(--font-sans), Helvetica, Arial, sans-serif;
+    font-feature-settings: "cv05", "cv11", "ss01";
+    font-optical-sizing: auto;
+  }
+  ::selection {
+    background: var(--highlight);
+    color: var(--highlight-ink);
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+    letter-spacing: -0.025em;
+    font-weight: 600;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in oklch, var(--foreground) 16%, transparent);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklch, var(--foreground) 26%, transparent);
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  kbd {
+    font-family: var(--font-mono), ui-monospace, monospace;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--muted-foreground);
+  }
+}
+
+/* micro label: a quiet caption above data, never decoration */
+@utility label-mono {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+/* the standard surface: a tint, never a border */
+@utility card-surface {
+  background-color: var(--card);
+  border-radius: var(--radius-lg);
+}
+
+@utility block-hover {
+  transition:
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@utility numeral {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+@keyframes sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.scan-sweep {
+  animation: sweep 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rise {
+  animation: rise 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .scan-sweep {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.prompt-viewport {
+  container-type: inline-size;
+}
+
+.prompt-feed-end {
+  margin-top: var(--prompt-end-offset, 0px);
+  height: calc(1px - var(--prompt-end-offset, 0px));
+  pointer-events: none;
+}
+
+.prompt-masonry {
+  --prompt-columns: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--prompt-columns), minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+  position: relative;
+}
+
+.prompt-card {
+  --prompt-span: 1;
+  min-width: 0;
+  padding: clamp(18px, 2cqi, 28px);
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: 0 2px 2px var(--card-shadow);
+  scroll-margin-block: 16px;
+}
+
+.prompt-card-selected {
+  background: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .prompt-card-actions {
+    opacity: 0;
+  }
+
+  .prompt-card:hover .prompt-card-actions,
+  .prompt-card:focus-within .prompt-card-actions {
+    opacity: 1;
+  }
+}
+
+.prompt-body {
+  white-space: break-spaces;
+  overflow-wrap: anywhere;
+  text-wrap: wrap;
+  font-size: var(--text-lead);
+  line-height: 1.52;
+  cursor: text;
+}
+
+.prompt-masonry[data-packed] {
+  display: block;
+}
+
+.prompt-masonry[data-packed] > .prompt-card {
+  position: absolute;
+  top: var(--card-top, 0);
+  left: var(--card-left, 0);
+  width: calc((100% + 16px) / var(--prompt-columns) * var(--prompt-span) - 16px);
+}
+
+@container (min-width: 620px) {
+  .prompt-masonry { --prompt-columns: 2; }
+}
+
+@container (min-width: 930px) {
+  .prompt-masonry { --prompt-columns: 3; }
+}
+
+@container (min-width: 1330px) {
+  .prompt-masonry { --prompt-columns: 4; }
+}
+
+.workspace-frame {
+  --workspace-sidebar-expanded: 15rem;
+  --workspace-sidebar-collapsed: 3.25rem;
+  display: flex;
+  min-height: 100dvh;
+}
+
+.workspace-sidebar-slot {
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  width: var(--workspace-sidebar-expanded);
+  height: 100dvh;
+  transition: width 230ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.workspace-sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--card);
+}
+
+.workspace-sidebar-label {
+  opacity: 1;
+  transition: opacity 150ms ease;
+}
+
+.workspace-frame[data-sidebar-collapsed="true"] .workspace-sidebar-slot {
+  width: var(--workspace-sidebar-collapsed);
+}
+
+.workspace-frame[data-sidebar-collapsed="true"] .workspace-sidebar-label {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.workspace-content {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  /* Long channel names and links must never widen the whole page. */
+  overflow-x: clip;
+  container-type: inline-size;
+}
+
+.workspace-nav-link,
+.workspace-project-link {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.workspace-project-link {
+  font-size: var(--text-label);
+}
+
+.workspace-nav-link:hover,
+.workspace-project-link:hover {
+  color: var(--foreground);
+  background: var(--secondary);
+}
+
+.workspace-sidebar .workspace-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.workspace-nav-link[aria-current="page"],
+.workspace-project-link[aria-current="page"] {
+  color: var(--accent-foreground);
+  background: var(--accent);
+  font-weight: 600;
+}
+
+.workspace-frame[data-immersive="true"] .workspace-content {
+  margin-left: 0;
+}
+
+@media (max-width: 1023px) {
+  .workspace-frame .workspace-sidebar-slot {
+    display: none;
+  }
+
+  .workspace-content {
+    margin-left: 0;
+  }
+}
+
+/*
+  Zen mode hides the frame around the page. The page itself stays, and the
+  same button brings the frame back.
+*/
+[data-zen="on"] .workspace-sidebar-slot,
+[data-zen="on"] .mobile-dock,
+[data-zen="on"] .shell-header,
+[data-zen="on"] .shell-label {
+  display: none;
+}
+
+[data-zen="on"] main {
+  padding-top: 2.5rem;
+  padding-bottom: 2.5rem;
+}
+
+.mobile-dock {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 45;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: end;
+  padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom, 0px));
+  background: color-mix(in oklab, var(--background) 92%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+@media (min-width: 1024px) {
+  .mobile-dock {
+    display: none;
+  }
+}
+
+.dock-item {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem 0.1rem;
+  border-radius: 0.9rem;
+  color: var(--muted-foreground);
+}
+
+.dock-sheet-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.dock-sheet-panel {
+  display: flex;
+  min-height: 0;
+  width: 100%;
+  max-width: 42rem;
+  height: min(46rem, 92dvh);
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1.5rem 1.5rem 0 0;
+  padding-bottom: max(0.4rem, env(safe-area-inset-bottom));
+}
+
+.dock-item[aria-current="page"] {
+  color: var(--accent-foreground);
+}
+
+.dock-notch {
+  position: relative;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -1.15rem auto 0.1rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--secondary);
+  color: var(--foreground);
+}
+
+.dock-notch:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.dock-notch:active {
+  transform: scale(0.96);
+}
+
+.menu-sheet {
+  animation: menu-sheet-in 220ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+@keyframes menu-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-sheet {
+    animation: none;
+  }
+}
+
+.library-tools-panel {
+  width: min(22rem, calc(100% - 1.5rem));
+}
+
+[data-reading-mode="true"] .prompt-card > header {
+  display: none;
+}
+
+body:has(.workspace-frame[data-immersive="true"]) [data-sonner-toaster] {
+  display: none;
+}
+
+[data-reading-mode="true"] .prompt-card-selected {
+  background: var(--card);
+}
+
+[data-reading-mode="true"] .prompt-body {
+  margin-top: 0;
+}
+
+[data-reading-mode="true"] .prompt-viewport {
+  padding-top: 0.75rem;
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .immersive-exit {
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+
+  .immersive-exit:hover,
+  .immersive-exit:focus-visible {
+    opacity: 1;
+  }
+}
+
+.prompt-reader-overlay {
+  backdrop-filter: blur(7px);
+  background-color: rgb(0 0 0 / 38%);
+}
+
+.prompt-reader {
+  width: min(48rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: min(86dvh, 54rem);
+  box-shadow: 0 24px 100px rgb(0 0 0 / 26%);
+}
+
+.prompt-reader[data-state="open"] {
+  animation: prompt-reader-enter 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.prompt-reader[data-state="closed"] {
+  animation: prompt-reader-exit 180ms ease-in both;
+}
+
+.prompt-reader-overlay[data-state="open"] {
+  animation-duration: 280ms;
+}
+
+.prompt-reader-overlay[data-state="closed"] {
+  animation-duration: 180ms;
+}
+
+.prompt-card {
+  cursor: pointer;
+}
+
+.prompt-body {
+  cursor: inherit;
+  user-select: text;
+}
+
+@keyframes prompt-reader-enter {
+  from { opacity: 0; transform: translateY(14px) scale(0.984); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes prompt-reader-exit {
+  from { opacity: 1; }
+  to { opacity: 0; transform: translateY(6px) scale(0.992); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prompt-reader[data-state],
+  .prompt-reader-overlay[data-state] {
+    animation: none;
+  }
+}
+
+/*
+  Chat canvas: black at the top, one warm gradient from the bottom.
+  Everything is clipped to the card, so nothing spills or shows a shadow.
+*/
+.chat-streak {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #07060a;
+  background-image:
+    linear-gradient(180deg, #050508 0%, #07060a 44%, #0e0806 66%, #1c0e05 86%, #0b0708 100%),
+    radial-gradient(130% 58% at 50% 94%, rgb(236 104 28 / 72%) 0%, rgb(158 60 8 / 30%) 44%, transparent 74%);
+  color: #f4f2f7;
+}
+
+/* The chat card covers the page, so the messages scroll inside it. */
+.chat-shell {
+  display: flex;
+  min-height: calc(100dvh - 9rem);
+  margin-bottom: -3.5rem;
+  flex-direction: column;
+}
+
+@media (min-width: 1024px) {
+  .chat-shell {
+    min-height: calc(100dvh - 10rem);
+    margin-bottom: 0;
+  }
+}
+
+.dock-notch {
+  position: relative;
+  display: grid;
+  width: 2.9rem;
+  height: 2.9rem;
+  margin: -1.35rem auto 0.05rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: var(--background);
+  transition: transform 180ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.dock-notch:hover {
+  transform: translateY(-1px);
+}
+
+.dock-notch:active {
+  transform: scale(0.96);
+}
+
+.dock-item {
+  transition: color 160ms ease;
+}
+
+.dock-sheet {
+  animation: dock-sheet-in 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes dock-sheet-in {
+  from { opacity: 0; transform: translateY(40px) scale(0.995); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.dock-card {
+  transition: transform 160ms cubic-bezier(0.2, 0.75, 0.25, 1), background 160ms ease;
+}
+
+.dock-card:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-sheet {
+    animation: none;
+  }
+}

@@ -7,8 +7,9 @@ __pycache__/
 *.py[cod]
 .DS_Store
 
-# Build output; rebuild with linkedin/automation/build.js.
+# Generated LinkedIn tasks, test fixtures, and one-off private inputs.
 linkedin/automation/dist/
+linkedin/content/local/task-input/
 
 # Local WhatsApp extracts, never repository content.
 /whatsapp/*.txt
@@ -21,3 +22,24 @@ linkedin/automation/dist/
 applied.json
 questions.log
 *-applied.json
+
+# Portal build output, local run journals, logs, and WhatsApp extracts.
+portal/.next/
+portal/data/
+*.tsbuildinfo
+
+# Provider keys that the portal writes for OpenCode.
+/opencode.json
+
+# Generated Gmail browser tasks contain draft bodies.
+/email/tasks/
+
+# Android build output
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+portal/public/android/
+
+# Personal candidate data stays on this machine, never in the public repo.
+/linkedin/content/local/
