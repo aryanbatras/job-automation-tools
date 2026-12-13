@@ -2,6 +2,8 @@
 
 Human-supervised job applications with OpenCode and Playwright MCP. The agent fills the form. You approve the submission.
 
+<https://jobtracker.aryanbatras.com>
+
 ![The control plane](docs/screenshots/portal.png)
 
 ## Why
